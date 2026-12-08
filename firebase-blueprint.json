@@ -1,0 +1,305 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A plant, planter, pot, care tool, or botanical gift set available in the store.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "plantType": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "price": { "type": "number" },
+        "originalPrice": { "type": "number" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "badge": { "type": "string", "maxLength": 32 },
+        "shortDescription": { "type": "string", "maxLength": 280 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "images": { "type": "array", "description": "Product image URLs (max 8)" },
+        "lightRequirement": { "type": "string", "enum": ["Bright Indirect", "Direct Sun", "Low Light", "N/A"] },
+        "maintenanceLevel": { "type": "string", "enum": ["Easy", "Moderate", "Expert", "Zero Care"] },
+        "potMaterial": { "type": "string", "maxLength": 64 },
+        "dimensions": { "type": "string", "maxLength": 120 },
+        "potDimensions": { "type": "string", "maxLength": 120 },
+        "wateringGuide": { "type": "string", "maxLength": 500 },
+        "careTips": { "type": "string", "maxLength": 1000 },
+        "petFriendly": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "inStock": { "type": "boolean" },
+        "stockCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "name", "category", "plantType", "price", "images", "inStock", "stockCount", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "A store collection category.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 240 },
+        "image": { "type": "string", "maxLength": 500 },
+        "displayOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slug", "description", "image", "displayOrder", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer profile and saved shipping addresses (PII protected).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "addresses": { "type": "array", "description": "Saved shipping addresses (max 5)" },
+        "defaultAddressId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted administrator marker document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer purchase order with itemized line items and fulfillment state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerEmail": { "type": "string", "format": "email", "maxLength": 180 },
+        "customerPhone": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "shippingAddress": { "type": "object" },
+        "deliveryOption": { "type": "string", "enum": ["standard", "express"] },
+        "paymentMethod": { "type": "string", "enum": ["razorpay", "phonepe", "upi", "card", "cod"] },
+        "paymentGateway": { "type": "string", "enum": ["razorpay", "phonepe", "cod"] },
+        "transactionId": { "type": "string", "maxLength": 120 },
+        "paymentStatus": { "type": "string", "enum": ["paid", "pending_cod", "refunded"] },
+        "items": { "type": "array", "description": "Line items (max 30)" },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 40 },
+        "shippingCost": { "type": "number" },
+        "gstRate": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["confirmed", "packed", "shipped", "delivered", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderNumber", "userId", "customerName", "customerEmail", "customerPhone", "shippingAddress", "deliveryOption", "paymentMethod", "paymentStatus", "items", "subtotal", "discountAmount", "shippingCost", "taxAmount", "totalAmount", "status", "createdAt", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Admin-configurable tax (GST), store discount, shipping, and payment gateway preferences.",
+      "type": "object",
+      "properties": {
+        "gstEnabled": { "type": "boolean" },
+        "gstRate": { "type": "number" },
+        "gstLabel": { "type": "string", "maxLength": 40 },
+        "storeDiscountEnabled": { "type": "boolean" },
+        "storeDiscountType": { "type": "string", "enum": ["percentage", "fixed"] },
+        "storeDiscountValue": { "type": "number" },
+        "storeDiscountLabel": { "type": "string", "maxLength": 80 },
+        "freeShippingThreshold": { "type": "number" },
+        "standardShippingFee": { "type": "number" },
+        "expressShippingFee": { "type": "number" },
+        "razorpayEnabled": { "type": "boolean" },
+        "phonepeEnabled": { "type": "boolean" },
+        "codEnabled": { "type": "boolean" },
+        "paymentMode": { "type": "string", "enum": ["test", "live"] },
+        "razorpayKeyId": { "type": "string", "maxLength": 80 },
+        "phonepeMerchantId": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gstEnabled", "gstRate", "gstLabel", "storeDiscountEnabled", "storeDiscountType", "storeDiscountValue", "freeShippingThreshold", "standardShippingFee", "expressShippingFee", "razorpayEnabled", "phonepeEnabled", "codEnabled", "paymentMode", "updatedAt"]
+    },
+    "Cart": {
+      "title": "Cart",
+      "description": "Authenticated user's persistent shopping cart.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "items": { "type": "array", "description": "Cart line items (max 30)" },
+        "couponCode": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "items", "updatedAt"]
+    },
+    "Wishlist": {
+      "title": "Wishlist",
+      "description": "Authenticated user's saved wishlist product IDs.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productIds": { "type": "array", "description": "Product IDs (max 50)" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "productIds", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer review and rating for a product.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorLocation": { "type": "string", "maxLength": 80 },
+        "rating": { "type": "integer" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "comment": { "type": "string", "minLength": 5, "maxLength": 1200 },
+        "verifiedPurchase": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["approved", "pending", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "productId", "userId", "authorName", "rating", "title", "comment", "verifiedPurchase", "status", "createdAt", "updatedAt"]
+    },
+    "Inventory": {
+      "title": "Inventory",
+      "description": "Stock and warehouse ledger per product.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sku": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "stockCount": { "type": "integer" },
+        "reorderThreshold": { "type": "integer" },
+        "warehouseLocation": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "sku", "stockCount", "reorderThreshold", "warehouseLocation", "updatedAt"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Promotional discount code.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "description": { "type": "string", "maxLength": 200 },
+        "discountType": { "type": "string", "enum": ["percentage", "fixed"] },
+        "discountValue": { "type": "number" },
+        "minOrderAmount": { "type": "number" },
+        "maxDiscountAmount": { "type": "number" },
+        "active": { "type": "boolean" },
+        "usageCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "description", "discountType", "discountValue", "minOrderAmount", "maxDiscountAmount", "active", "usageCount", "createdAt", "updatedAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Newsletter email subscription record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "subscribedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "subscribedAt"]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "A-to-Z admin-editable storefront content covering brand, contact, social, WhatsApp, homepage, about, care guide, policies, and footer.",
+      "type": "object",
+      "properties": {
+        "brand": { "type": "object" },
+        "announcement": { "type": "object" },
+        "contact": { "type": "object" },
+        "social": { "type": "object" },
+        "whatsapp": { "type": "object" },
+        "hero": { "type": "object" },
+        "sections": { "type": "object" },
+        "promo": { "type": "object" },
+        "whyChooseUs": { "type": "array", "description": "Up to 6 value proposition pillars" },
+        "stylingInspiration": { "type": "array", "description": "Up to 6 interior styling cards" },
+        "newsletter": { "type": "object" },
+        "about": { "type": "object" },
+        "careGuide": { "type": "object" },
+        "policies": { "type": "object" },
+        "footer": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brand", "announcement", "contact", "social", "whatsapp", "hero", "sections",
+        "promo", "whyChooseUs", "stylingInspiration", "newsletter", "about",
+        "careGuide", "policies", "footer", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public botanical & planter catalog managed by admins."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Public product categories managed by admins."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Private customer profile & saved addresses indexed by Firebase Auth UID."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted admin role documents."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders isolated per userId and readable/manageable by admins."
+    },
+    "/cart/{userId}": {
+      "schema": { "$ref": "#/entities/Cart" },
+      "description": "Persistent shopping cart owned by a single user."
+    },
+    "/wishlist/{userId}": {
+      "schema": { "$ref": "#/entities/Wishlist" },
+      "description": "Persistent wishlist owned by a single user."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Product reviews linked to products, verified customers, or admin-curated testimonials."
+    },
+    "/inventory/{productId}": {
+      "schema": { "$ref": "#/entities/Inventory" },
+      "description": "Stock levels and SKUs per product."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Active promo codes for checkout discounts."
+    },
+    "/newsletter/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Community newsletter subscribers."
+    },
+    "/storeSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Admin-managed tax (GST), store discount, shipping, and payment gateway configuration."
+    },
+    "/siteContent/{contentId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Publicly readable, admin-editable A-to-Z storefront CMS content."
+    }
+  }
+}

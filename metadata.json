@@ -1,0 +1,6 @@
+{
+  "name": "Vana & Vessel",
+  "description": "Curated indoor plants, outdoor greens, and handcrafted ceramic planters for calm, living interiors.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

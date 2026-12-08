@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Lock entire application to refined Botanical Light Mode regardless of OS/browser theme */
+:root {
+  color-scheme: light only;
+  supported-color-schemes: light;
+}
+
+@layer base {
+  html {
+    color-scheme: light only;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #FAF8F4;
+    color: #232723;
+  }
+
+  body {
+    background-color: #FAF8F4;
+    color: #232723;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+  }
+
+  input, select, textarea {
+    color-scheme: light only;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.luxury-card {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(35, 39, 35, 0.08);
+  box-shadow: 0 2px 10px rgba(30, 63, 46, 0.03);
+}
+
+.luxury-card:hover {
+  box-shadow: 0 14px 36px rgba(30, 63, 46, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

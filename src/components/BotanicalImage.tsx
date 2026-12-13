@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Sprout } from 'lucide-react';
 
 interface BotanicalImageProps {
@@ -9,6 +9,19 @@ interface BotanicalImageProps {
   priority?: boolean;
 }
 
+function resolveAssetUrl(src?: string): string | undefined {
+  if (!src) return undefined;
+  const trimmed = src.trim();
+  if (!trimmed) return undefined;
+  if (/^(https?:|data:|blob:)/i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('/src/assets/')) {
+    const base = import.meta.env.BASE_URL || './';
+    const cleanBase = base.endsWith('/') ? base : `${base}/`;
+    return `${cleanBase}${trimmed.replace(/^\/+/, '')}`;
+  }
+  return trimmed;
+}
+
 export const BotanicalImage: React.FC<BotanicalImageProps> = ({
   src,
   alt,
@@ -16,9 +29,14 @@ export const BotanicalImage: React.FC<BotanicalImageProps> = ({
   aspectClass = '',
   priority = false,
 }) => {
+  const resolvedSrc = resolveAssetUrl(src);
   const [failed, setFailed] = useState(false);
 
-  if (!src || failed) {
+  useEffect(() => {
+    setFailed(false);
+  }, [resolvedSrc]);
+
+  if (!resolvedSrc || failed) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-[#EFECE4] text-[#244B37]/70 p-6 text-center ${aspectClass} ${className}`}
@@ -35,7 +53,7 @@ export const BotanicalImage: React.FC<BotanicalImageProps> = ({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       loading={priority ? 'eager' : 'lazy'}

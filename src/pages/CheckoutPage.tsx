@@ -635,17 +635,19 @@ export const CheckoutPage: React.FC = () => {
         <aside className="lg:col-span-5 bg-white rounded-2xl border border-[#232723]/8 p-6 sm:p-8 space-y-5 lg:sticky lg:top-24 shadow-[0_2px_12px_rgba(30,63,46,0.03)]">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-2xl font-semibold text-[#232723]">Order Summary</h2>
-            <button
-              type="button"
-              onClick={() => setShowPricingEditor((p) => !p)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3F2E] hover:underline"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>GST &amp; Discount</span>
-            </button>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => setShowPricingEditor((p) => !p)}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3F2E] hover:underline"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>Admin: GST &amp; Discount</span>
+              </button>
+            )}
           </div>
 
-          {showPricingEditor && (
+          {isAdmin && showPricingEditor && (
             <div className="p-4 rounded-xl bg-[#FAF8F4] border border-[#232723]/10 space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -700,21 +702,19 @@ export const CheckoutPage: React.FC = () => {
                   </div>
                 </div>
               </div>
-              {isAdmin && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    persistStoreSettings(storeSettings)
-                      .then(() =>
-                        pushToast('Store defaults updated', 'Saved GST & discount rules to Firestore.')
-                      )
-                      .catch(() => {})
-                  }
-                  className="text-[11px] font-semibold text-[#1E3F2E] underline"
-                >
-                  Save as global store default
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() =>
+                  persistStoreSettings(storeSettings)
+                    .then(() =>
+                      pushToast('Store defaults updated', 'Saved GST & discount rules to Firestore.')
+                    )
+                    .catch(() => {})
+                }
+                className="text-[11px] font-semibold text-[#1E3F2E] underline"
+              >
+                Save as global store default
+              </button>
             </div>
           )}
 
@@ -825,7 +825,20 @@ export const CheckoutPage: React.FC = () => {
 
             <div className="p-6 space-y-4">
               <p className="text-xs text-[#5E665E] leading-relaxed">
-                Sandbox mode is active because no live {sandboxModal.gateway === 'razorpay' ? 'Razorpay Key ID' : 'PhonePe Merchant ID'} is configured yet. Add your credentials anytime in <strong>Admin Panel → Payments</strong> to process live prepaid transactions.
+                {isAdmin ? (
+                  <>
+                    Sandbox mode is active because no live{' '}
+                    {sandboxModal.gateway === 'razorpay' ? 'Razorpay Key ID' : 'PhonePe Merchant ID'} is
+                    configured yet. Add your credentials anytime in <strong>Admin Panel → Payments</strong>{' '}
+                    to process live prepaid transactions.
+                  </>
+                ) : (
+                  <>
+                    Demo payment preview is active for{' '}
+                    {sandboxModal.gateway === 'razorpay' ? 'Razorpay' : 'PhonePe'}. Enter a test UPI ID
+                    below or choose Cash on Delivery to complete your order.
+                  </>
+                )}
               </p>
 
               <div>

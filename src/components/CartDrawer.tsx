@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, Minus, Plus, ShoppingBag, SlidersHorizontal, Tag, Trash2, X } from 'lucide-react';
+import { ArrowRight, Minus, Plus, ShoppingBag, Tag, Trash2, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { BotanicalImage } from './BotanicalImage';
 
@@ -15,21 +15,15 @@ export const CartDrawer: React.FC = () => {
     discountAmount,
     effectiveGstRate,
     storeSettings,
-    updateLocalStoreSettings,
-    persistStoreSettings,
-    isAdmin,
     updateCartQuantity,
     removeFromCart,
     applyCouponCode,
     removeCoupon,
     navigate,
-    pushToast,
   } = useStore();
 
   const [promoInput, setPromoInput] = useState('');
   const [promoFeedback, setPromoFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
-  const [showPricingControls, setShowPricingControls] = useState(false);
-  const [savingDefaults, setSavingDefaults] = useState(false);
 
   if (!isCartOpen) return null;
 
@@ -48,22 +42,6 @@ export const CartDrawer: React.FC = () => {
     const res = applyCouponCode(promoInput);
     setPromoFeedback({ ok: res.ok, msg: res.message });
     if (res.ok) setPromoInput('');
-  };
-
-  const handleSaveAsDefault = async () => {
-    if (!isAdmin) return;
-    setSavingDefaults(true);
-    try {
-      await persistStoreSettings(storeSettings);
-      pushToast(
-        'Saved to store settings',
-        `GST ${effectiveGstRate}% & discount preferences synced for all customers.`
-      );
-    } catch {
-      pushToast('Save failed', 'Could not sync store settings to Firestore.', 'error');
-    } finally {
-      setSavingDefaults(false);
-    }
   };
 
   return (
@@ -257,118 +235,6 @@ export const CartDrawer: React.FC = () => {
                 </div>
               )}
             </form>
-
-            {/* Admin-only GST & Discount Control Panel */}
-            {isAdmin && (
-              <div className="rounded-xl border border-[#232723]/10 bg-[#FAF8F4] overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => setShowPricingControls((prev) => !prev)}
-                  className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold text-[#1E3F2E] hover:bg-[#F2EDE4]/70 transition-colors"
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <SlidersHorizontal className="w-3.5 h-3.5" />
-                    <span>Admin: GST &amp; Store Discount</span>
-                  </span>
-                  <span className="text-[11px] font-medium text-[#5E665E]">
-                    {showPricingControls ? 'Hide' : 'Edit'}
-                  </span>
-                </button>
-
-                {showPricingControls && (
-                  <div className="px-3.5 pb-3.5 pt-2 border-t border-[#232723]/8 space-y-3 text-xs">
-                    <div className="grid grid-cols-2 gap-2.5">
-                      <div>
-                        <label className="block text-[11px] font-medium text-[#5E665E] mb-1">
-                          GST Rate (%)
-                        </label>
-                        <div className="flex items-center gap-1.5">
-                          <input
-                            type="number"
-                            min={0}
-                            max={28}
-                            step={1}
-                            value={storeSettings.gstEnabled ? storeSettings.gstRate : 0}
-                            onChange={(e) => {
-                              const val = Math.max(0, Math.min(28, Number(e.target.value) || 0));
-                              updateLocalStoreSettings({ gstEnabled: val > 0, gstRate: val });
-                            }}
-                            className="w-full px-2.5 py-1.5 rounded-md bg-white border border-[#232723]/15 text-[#232723] tabular-nums"
-                          />
-                          <span className="text-[#5E665E]">%</span>
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-[11px] font-medium text-[#5E665E] mb-1">
-                          Custom Discount
-                        </label>
-                        <div className="flex gap-1">
-                          <input
-                            type="number"
-                            min={0}
-                            max={storeSettings.storeDiscountType === 'percentage' ? 90 : 50000}
-                            value={
-                              storeSettings.storeDiscountEnabled ? storeSettings.storeDiscountValue : 0
-                            }
-                            onChange={(e) => {
-                              const val = Math.max(0, Number(e.target.value) || 0);
-                              updateLocalStoreSettings({
-                                storeDiscountEnabled: val > 0,
-                                storeDiscountValue: val,
-                              });
-                            }}
-                            className="w-full px-2 py-1.5 rounded-md bg-white border border-[#232723]/15 text-[#232723] tabular-nums"
-                          />
-                          <select
-                            aria-label="Discount type"
-                            value={storeSettings.storeDiscountType}
-                            onChange={(e) =>
-                              updateLocalStoreSettings({
-                                storeDiscountType: e.target.value as 'percentage' | 'fixed',
-                              })
-                            }
-                            className="px-1.5 py-1.5 rounded-md bg-white border border-[#232723]/15 text-[#232723]"
-                          >
-                            <option value="percentage">%</option>
-                            <option value="fixed">₹</option>
-                          </select>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 pt-1">
-                      <div className="flex gap-1">
-                        {[0, 5, 12, 18].map((rate) => (
-                          <button
-                            key={rate}
-                            type="button"
-                            onClick={() =>
-                              updateLocalStoreSettings({ gstEnabled: rate > 0, gstRate: rate })
-                            }
-                            className={`px-2 py-1 rounded text-[11px] font-medium border ${
-                              effectiveGstRate === rate
-                                ? 'bg-[#1E3F2E] text-white border-[#1E3F2E]'
-                                : 'bg-white text-[#5E665E] border-[#232723]/12'
-                            }`}
-                          >
-                            {rate}%
-                          </button>
-                        ))}
-                      </div>
-                      <button
-                        type="button"
-                        disabled={savingDefaults}
-                        onClick={handleSaveAsDefault}
-                        className="text-[11px] font-semibold text-[#1E3F2E] underline whitespace-nowrap"
-                      >
-                        {savingDefaults ? 'Saving...' : 'Save Default'}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
 
             {/* Totals */}
             <div className="space-y-1.5 text-sm">

@@ -552,35 +552,39 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [storeSettings.gstEnabled, storeSettings.gstRate]
   );
 
-  const updateLocalStoreSettings = useCallback((patch: Partial<StoreSettings>) => {
-    setStoreSettings((prev) => {
-      const next = { ...prev, ...patch };
-      try {
-        localStorage.setItem('sc_store_settings_v1', JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  }, []);
+  const updateLocalStoreSettings = useCallback(
+    (patch: Partial<StoreSettings>) => {
+      if (!isAdmin) return;
+      setStoreSettings((prev) => {
+        const next = { ...prev, ...patch };
+        try {
+          localStorage.setItem('sc_store_settings_v1', JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+    },
+    [isAdmin]
+  );
 
   const persistStoreSettings = useCallback(
     async (next: StoreSettings) => {
+      if (!isAdmin) return;
       setStoreSettings(next);
       try {
         localStorage.setItem('sc_store_settings_v1', JSON.stringify(next));
       } catch {
         // ignore
       }
-      if (isAdmin) {
-        await adminSaveStoreSettings(next);
-      }
+      await adminSaveStoreSettings(next);
     },
     [isAdmin]
   );
 
   const persistSiteContent = useCallback(
     async (next: SiteContent) => {
+      if (!isAdmin) return;
       const merged = mergeSiteContent(next);
       setSiteContent(merged);
       try {
@@ -588,23 +592,20 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       } catch {
         // ignore
       }
-      if (isAdmin) {
-        await adminSaveSiteContent(merged);
-      }
+      await adminSaveSiteContent(merged);
     },
     [isAdmin]
   );
 
   const resetSiteContent = useCallback(async () => {
+    if (!isAdmin) return;
     setSiteContent(DEFAULT_SITE_CONTENT);
     try {
       localStorage.setItem('sc_site_content_v1', JSON.stringify(DEFAULT_SITE_CONTENT));
     } catch {
       // ignore
     }
-    if (isAdmin) {
-      await adminSaveSiteContent(DEFAULT_SITE_CONTENT);
-    }
+    await adminSaveSiteContent(DEFAULT_SITE_CONTENT);
   }, [isAdmin]);
 
   const applyCouponCode = useCallback(

@@ -4,7 +4,6 @@ import {
   CreditCard,
   Lock,
   ShieldCheck,
-  SlidersHorizontal,
   Smartphone,
   Truck,
   X,
@@ -35,8 +34,6 @@ export const CheckoutPage: React.FC = () => {
     discountAmount,
     effectiveGstRate,
     storeSettings,
-    updateLocalStoreSettings,
-    persistStoreSettings,
     clearCart,
     navigate,
     pushToast,
@@ -55,7 +52,6 @@ export const CheckoutPage: React.FC = () => {
   const [paymentGateway, setPaymentGateway] = useState<PaymentGateway>('razorpay');
   const [placing, setPlacing] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
-  const [showPricingEditor, setShowPricingEditor] = useState(false);
 
   // Interactive Sandbox Prepaid Modal State
   const [sandboxModal, setSandboxModal] = useState<{
@@ -631,92 +627,11 @@ export const CheckoutPage: React.FC = () => {
           </section>
         </div>
 
-        {/* Right Column: Order Summary + Live GST & Discount Customizer */}
+        {/* Right Column: Order Summary */}
         <aside className="lg:col-span-5 bg-white rounded-2xl border border-[#232723]/8 p-6 sm:p-8 space-y-5 lg:sticky lg:top-24 shadow-[0_2px_12px_rgba(30,63,46,0.03)]">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-2xl font-semibold text-[#232723]">Order Summary</h2>
-            {isAdmin && (
-              <button
-                type="button"
-                onClick={() => setShowPricingEditor((p) => !p)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3F2E] hover:underline"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span>Admin: GST &amp; Discount</span>
-              </button>
-            )}
           </div>
-
-          {isAdmin && showPricingEditor && (
-            <div className="p-4 rounded-xl bg-[#FAF8F4] border border-[#232723]/10 space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-medium text-[#5E665E] mb-1">
-                    GST % (0–28%)
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={28}
-                    value={storeSettings.gstEnabled ? storeSettings.gstRate : 0}
-                    onChange={(e) => {
-                      const val = Math.max(0, Math.min(28, Number(e.target.value) || 0));
-                      updateLocalStoreSettings({ gstEnabled: val > 0, gstRate: val });
-                    }}
-                    className="w-full px-2.5 py-2 rounded-lg bg-white border border-[#232723]/15 tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium text-[#5E665E] mb-1">
-                    Order Discount
-                  </label>
-                  <div className="flex gap-1">
-                    <input
-                      type="number"
-                      min={0}
-                      value={
-                        storeSettings.storeDiscountEnabled ? storeSettings.storeDiscountValue : 0
-                      }
-                      onChange={(e) => {
-                        const val = Math.max(0, Number(e.target.value) || 0);
-                        updateLocalStoreSettings({
-                          storeDiscountEnabled: val > 0,
-                          storeDiscountValue: val,
-                        });
-                      }}
-                      className="w-full px-2.5 py-2 rounded-lg bg-white border border-[#232723]/15 tabular-nums"
-                    />
-                    <select
-                      aria-label="Checkout discount type"
-                      value={storeSettings.storeDiscountType}
-                      onChange={(e) =>
-                        updateLocalStoreSettings({
-                          storeDiscountType: e.target.value as 'percentage' | 'fixed',
-                        })
-                      }
-                      className="px-2 py-2 rounded-lg bg-white border border-[#232723]/15"
-                    >
-                      <option value="percentage">%</option>
-                      <option value="fixed">₹</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  persistStoreSettings(storeSettings)
-                    .then(() =>
-                      pushToast('Store defaults updated', 'Saved GST & discount rules to Firestore.')
-                    )
-                    .catch(() => {})
-                }
-                className="text-[11px] font-semibold text-[#1E3F2E] underline"
-              >
-                Save as global store default
-              </button>
-            </div>
-          )}
 
           <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
             {cart.map((item) => (

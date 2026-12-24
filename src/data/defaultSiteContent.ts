@@ -8,6 +8,32 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     legalName: 'Seeds Care Botanicals Pvt. Ltd.',
     guaranteeText: '14-Day Live Plant Guarantee',
   },
+  headerNav: [
+    { id: 'nav-all', label: 'Shop All', category: '' },
+    {
+      id: 'nav-plants',
+      label: 'Plants',
+      category: 'Plants',
+      subItems: [
+        { id: 'sub-indoor', label: 'Indoor Plants', category: 'Indoor Plants' },
+        { id: 'sub-outdoor', label: 'Outdoor Plants', category: 'Outdoor Plants' },
+        { id: 'sub-succulents', label: 'Succulents', category: 'Succulents' },
+        { id: 'sub-hanging', label: 'Hanging Plants', category: 'Hanging Planters' },
+      ],
+    },
+    {
+      id: 'nav-planters',
+      label: 'Planters',
+      category: 'Planters',
+      subItems: [
+        { id: 'sub-fiber', label: 'Fiber Pots', category: 'Fiber Pots' },
+        { id: 'sub-ceramic', label: 'Ceramic Pots', category: 'Ceramic Pots' },
+        { id: 'sub-terracotta', label: 'Terracotta Pots', category: 'Terracotta Pots' },
+        { id: 'sub-cement', label: 'Cement Pots', category: 'Cement Pots' },
+      ],
+    },
+    { id: 'nav-artificial', label: 'Artificial Plants', category: 'Artificial Plants' },
+  ],
   announcement: {
     enabled: true,
     text: 'Complimentary pan-India shipping above ₹1,999 · Use code MONSOON15 for 15% off',
@@ -251,6 +277,16 @@ export function mergeSiteContent(partial?: Partial<SiteContent> | null): SiteCon
   if (!partial) return DEFAULT_SITE_CONTENT;
   return {
     brand: { ...DEFAULT_SITE_CONTENT.brand, ...(partial.brand || {}) },
+    headerNav:
+      Array.isArray(partial.headerNav) && partial.headerNav.length > 0
+        ? partial.headerNav.map((item) => {
+            if (Array.isArray(item.subItems)) return item;
+            const fallback = DEFAULT_SITE_CONTENT.headerNav.find(
+              (d) => d.id === item.id || d.category.toLowerCase() === (item.category || '').toLowerCase()
+            );
+            return fallback?.subItems ? { ...item, subItems: fallback.subItems } : item;
+          })
+        : DEFAULT_SITE_CONTENT.headerNav,
     announcement: { ...DEFAULT_SITE_CONTENT.announcement, ...(partial.announcement || {}) },
     contact: { ...DEFAULT_SITE_CONTENT.contact, ...(partial.contact || {}) },
     social: { ...DEFAULT_SITE_CONTENT.social, ...(partial.social || {}) },

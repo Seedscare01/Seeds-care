@@ -216,7 +216,7 @@ export const ProductDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
               </span>
               <span aria-hidden="true">·</span>
               <span className={available ? 'text-[#244B37] font-medium' : 'text-[#C47B59] font-medium'}>
-                {available ? `In Stock (${liveStock} ready)` : 'Out of Stock'}
+                {available ? 'In Stock' : 'Out of Stock'}
               </span>
             </div>
           </div>

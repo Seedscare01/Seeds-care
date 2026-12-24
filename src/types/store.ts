@@ -212,6 +212,19 @@ export interface PolicyDocument {
   sections: PolicyClause[];
 }
 
+export interface HeaderNavSubItem {
+  id: string;
+  label: string;
+  category: string;
+}
+
+export interface HeaderNavItem {
+  id: string;
+  label: string;
+  category: string;
+  subItems?: HeaderNavSubItem[];
+}
+
 export interface SiteContent {
   brand: {
     name: string;
@@ -219,6 +232,7 @@ export interface SiteContent {
     legalName: string;
     guaranteeText: string;
   };
+  headerNav: HeaderNavItem[];
   announcement: {
     enabled: boolean;
     text: string;

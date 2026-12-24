@@ -802,12 +802,26 @@ export const AdminDashboardPage: React.FC = () => {
                         }
                         className="w-full px-3.5 py-2.5 rounded-lg bg-[#FAF8F4] border border-[#232723]/15 text-sm text-[#232723]"
                       >
-                        {categories.map((c) => (
-                          <option key={c.id} value={c.name}>
-                            {c.name}
+                        {Array.from(
+                          new Set([
+                            ...categories.map((c) => c.name),
+                            'Indoor Plants',
+                            'Outdoor Plants',
+                            'Succulents',
+                            'Hanging Planters',
+                            'Ceramic Pots',
+                            'Fiber Pots',
+                            'Terracotta Pots',
+                            'Cement Pots',
+                            'Artificial Plants',
+                            'Plant Accessories',
+                            'Gift Sets',
+                          ])
+                        ).map((catName) => (
+                          <option key={catName} value={catName}>
+                            {catName}
                           </option>
                         ))}
-                        <option value="Gift Sets">Gift Sets</option>
                       </select>
                     </div>
                     <div>

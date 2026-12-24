@@ -47,7 +47,46 @@ export const ShopPage: React.FC<{ initialCategory?: string; initialQuery?: strin
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = products.filter((p) => {
-      if (selectedCategory !== 'All' && p.category !== selectedCategory) return false;
+      if (selectedCategory !== 'All' && selectedCategory !== '') {
+        const filterKey = selectedCategory.toLowerCase().trim();
+        const prodCat = (p.category || '').toLowerCase();
+        const prodType = (p.plantType || '').toLowerCase();
+        const prodName = (p.name || '').toLowerCase();
+        const isArtificial =
+          prodCat.includes('artificial') ||
+          prodType.includes('artificial') ||
+          prodCat.includes('faux') ||
+          prodName.includes('artificial');
+
+        if (filterKey === 'plants') {
+          const isLivePlantCategory =
+            prodCat === 'indoor plants' ||
+            prodCat === 'outdoor plants' ||
+            prodCat === 'succulents' ||
+            prodCat === 'hanging planters' ||
+            prodCat === 'hanging plants' ||
+            prodCat === 'plants';
+          if (!isLivePlantCategory || isArtificial) return false;
+        } else if (filterKey === 'planters' || filterKey === 'pots') {
+          const isPotCategory =
+            prodCat === 'ceramic pots' ||
+            prodCat === 'fiber pot' ||
+            prodCat === 'fiber pots' ||
+            prodCat === 'terracotta' ||
+            prodCat === 'terracotta pots' ||
+            prodCat === 'cement pot' ||
+            prodCat === 'cement pots' ||
+            prodCat === 'planters' ||
+            prodCat === 'pots' ||
+            (prodCat.includes('pot') && !prodCat.includes('hanging')) ||
+            (prodCat.includes('planter') && !prodCat.includes('hanging'));
+          if (!isPotCategory) return false;
+        } else if (filterKey === 'artificial plants' || filterKey === 'artificial') {
+          if (!isArtificial) return false;
+        } else if (prodCat !== filterKey) {
+          return false;
+        }
+      }
       if (p.price > maxPrice) return false;
       if (selectedPlantType !== 'All' && p.plantType !== selectedPlantType) return false;
       if (selectedLight !== 'All' && p.lightRequirement !== selectedLight) return false;

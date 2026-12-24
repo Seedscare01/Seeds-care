@@ -9,7 +9,7 @@ export const ShopPage: React.FC<{ initialCategory?: string; initialQuery?: strin
   initialCategory,
   initialQuery,
 }) => {
-  const { products, categories, inventoryMap, catalogLoading } = useStore();
+  const { products, inventoryMap, catalogLoading } = useStore();
 
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || 'All');
   const [searchQuery, setSearchQuery] = useState<string>(initialQuery || '');
@@ -37,7 +37,7 @@ export const ShopPage: React.FC<{ initialCategory?: string; initialQuery?: strin
     () => ['All', ...Array.from(new Set(products.map((p) => p.plantType)))],
     [products]
   );
-  const lightOptions = ['All', 'Bright Indirect', 'Direct Sun', 'Low Light', 'N/A'];
+  const lightOptions = ['All', 'Bright Indirect', 'N/A'];
   const maintenanceOptions = ['All', 'Easy', 'Moderate', 'Zero Care'];
   const materialOptions = useMemo(
     () => ['All', ...Array.from(new Set(products.map((p) => p.potMaterial)))],
@@ -121,47 +121,8 @@ export const ShopPage: React.FC<{ initialCategory?: string; initialQuery?: strin
 
   const FilterPanel = () => (
     <div className="space-y-6 text-sm">
-      <div className="flex items-center justify-between">
-        <h2 className="font-sans text-xs font-semibold uppercase tracking-widest text-[#5C645C]">
-          Refine Collection
-        </h2>
-        {activeFilterCount > 0 && (
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="text-xs font-medium text-[#244B37] hover:underline"
-          >
-            Reset ({activeFilterCount})
-          </button>
-        )}
-      </div>
-
-      {/* Category */}
-      <div className="space-y-2 border-t border-[#282C28]/10 pt-4">
-        <p className="text-xs font-semibold text-[#282C28]">Category</p>
-        <div className="space-y-1">
-          {['All', ...categories.map((c) => c.name), 'Gift Sets'].map((catName) => (
-            <button
-              key={catName}
-              type="button"
-              onClick={() => {
-                setSelectedCategory(catName);
-                setVisibleCount(12);
-              }}
-              className={`block w-full text-left px-2.5 py-1.5 rounded-md text-xs transition-colors ${
-                selectedCategory === catName
-                  ? 'bg-[#244B37] text-[#F7F5EF] font-medium'
-                  : 'text-[#5C645C] hover:bg-[#EFECE4] hover:text-[#282C28]'
-              }`}
-            >
-              {catName}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* Price Range */}
-      <div className="space-y-2.5 border-t border-[#282C28]/10 pt-4">
+      <div className="space-y-2.5">
         <div className="flex items-center justify-between">
           <p className="text-xs font-semibold text-[#282C28]">Max Price</p>
           <span className="text-xs font-medium text-[#244B37] tabular-nums">
@@ -286,9 +247,6 @@ export const ShopPage: React.FC<{ initialCategory?: string; initialQuery?: strin
       {/* Header */}
       <div className="pb-8 border-b border-[#282C28]/10 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <p className="text-xs font-medium tracking-widest uppercase text-[#5C645C] mb-2">
-            Curated Botanical Store
-          </p>
           <h1 className="font-display text-4xl sm:text-5xl font-semibold text-[#282C28]">
             {selectedCategory === 'All' ? 'All Plants & Planters' : selectedCategory}
           </h1>
@@ -342,12 +300,8 @@ export const ShopPage: React.FC<{ initialCategory?: string; initialQuery?: strin
 
         {/* Product Grid */}
         <div className="lg:col-span-9">
-          <div className="flex items-center justify-between mb-6 text-xs text-[#5C645C]">
-            <p className="tabular-nums">
-              Showing <strong className="text-[#282C28]">{displayedProducts.length}</strong> of{' '}
-              <strong className="text-[#282C28]">{filteredProducts.length}</strong> pieces
-            </p>
-            {activeFilterCount > 0 && (
+          {activeFilterCount > 0 && (
+            <div className="flex items-center justify-end mb-6 text-xs text-[#5C645C]">
               <button
                 type="button"
                 onClick={resetFilters}
@@ -355,8 +309,8 @@ export const ShopPage: React.FC<{ initialCategory?: string; initialQuery?: strin
               >
                 Clear all filters
               </button>
-            )}
-          </div>
+            </div>
+          )}
 
           {catalogLoading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -406,7 +360,7 @@ export const ShopPage: React.FC<{ initialCategory?: string; initialQuery?: strin
                     onClick={() => setVisibleCount((c) => c + 9)}
                     className="px-6 py-3 rounded-lg border border-[#244B37] text-[#244B37] text-sm font-semibold hover:bg-[#244B37] hover:text-[#F7F5EF] transition-colors"
                   >
-                    Load More ({filteredProducts.length - visibleCount} remaining)
+                    Load More
                   </button>
                 </div>
               )}
@@ -440,7 +394,7 @@ export const ShopPage: React.FC<{ initialCategory?: string; initialQuery?: strin
               onClick={() => setMobileFiltersOpen(false)}
               className="mt-6 w-full py-3 rounded-lg bg-[#244B37] text-[#F7F5EF] text-sm font-semibold"
             >
-              Show {filteredProducts.length} Results
+              Show Results
             </button>
           </div>
         </div>

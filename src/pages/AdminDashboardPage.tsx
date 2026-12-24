@@ -3,14 +3,20 @@ import {
   ArrowLeft,
   BarChart3,
   Boxes,
+  ChevronDown,
+  ChevronUp,
   CreditCard,
   Database,
   FolderTree,
   Globe,
+  Mail,
+  MapPin,
   MessageSquare,
   Package,
   Percent,
+  Phone,
   Plus,
+  Printer,
   RefreshCw,
   Save,
   ShieldAlert,
@@ -110,6 +116,10 @@ export const AdminDashboardPage: React.FC = () => {
   // Store Settings Draft (GST, Discount, Shipping, Razorpay/PhonePe)
   const [settingsDraft, setSettingsDraft] = useState<StoreSettings>(storeSettings);
   const [savingSettings, setSavingSettings] = useState(false);
+
+  // Order Details & Printable Packaging Label
+  const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
+  const [labelOrder, setLabelOrder] = useState<Order | null>(null);
 
   useEffect(() => {
     setSettingsDraft(storeSettings);
@@ -501,7 +511,7 @@ export const AdminDashboardPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#FAF8F4] text-[#232723] flex flex-col">
       {/* Standalone Admin Header */}
-      <header className="sticky top-0 z-30 bg-white border-b border-[#232723]/10 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <header className={`sticky top-0 z-30 bg-white border-b border-[#232723]/10 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 ${labelOrder ? 'print:hidden' : ''}`}>
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -545,7 +555,7 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       </header>
 
-      <div className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className={`flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start ${labelOrder ? 'print:hidden' : ''}`}>
         {/* Left Sidebar Navigation */}
         <aside className="lg:col-span-3 xl:col-span-2 bg-white rounded-2xl border border-[#232723]/8 p-3 lg:sticky lg:top-24 shadow-[0_2px_10px_rgba(30,63,46,0.03)]">
           <p className="px-3 pt-2 pb-2.5 text-[11px] font-semibold uppercase tracking-widest text-[#5E665E]">
@@ -1866,9 +1876,14 @@ export const AdminDashboardPage: React.FC = () => {
           {/* ORDERS */}
           {activeTab === 'orders' && (
             <div className="space-y-4">
-              <h1 className="font-display text-3xl font-semibold text-[#232723]">
-                Order Management ({orders.length})
-              </h1>
+              <div>
+                <h1 className="font-display text-3xl font-semibold text-[#232723]">
+                  Order Management ({orders.length})
+                </h1>
+                <p className="text-xs text-[#5E665E] mt-1">
+                  Click <strong>Address &amp; Items</strong> to view full delivery details or click <strong>Print Label</strong> to generate a ready-to-stick packaging label.
+                </p>
+              </div>
               {orders.length === 0 ? (
                 <div className="bg-white rounded-xl border border-[#232723]/8 p-8 text-sm text-[#5E665E]">
                   No orders recorded yet.
@@ -1879,62 +1894,177 @@ export const AdminDashboardPage: React.FC = () => {
                     <thead className="bg-[#F2EDE4]/70 text-[#5E665E] border-b border-[#232723]/8">
                       <tr>
                         <th className="py-3.5 px-4 font-semibold">Order #</th>
-                        <th className="py-3.5 px-4 font-semibold">Customer</th>
+                        <th className="py-3.5 px-4 font-semibold">Customer &amp; City</th>
                         <th className="py-3.5 px-4 font-semibold">Gateway / Txn</th>
                         <th className="py-3.5 px-4 font-semibold">Total</th>
                         <th className="py-3.5 px-4 font-semibold">Fulfillment Status</th>
+                        <th className="py-3.5 px-4 font-semibold text-right">Details &amp; Label</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#232723]/6">
-                      {orders.map((ord) => (
-                        <tr key={ord.id}>
-                          <td className="py-3 px-4 font-mono font-semibold text-[#232723]">
-                            {ord.orderNumber}
-                          </td>
-                          <td className="py-3 px-4">
-                            <p className="font-semibold text-[#232723]">{ord.customerName}</p>
-                            <p className="text-[#5E665E]">{ord.shippingAddress.city}</p>
-                          </td>
-                          <td className="py-3 px-4">
-                            <p className="uppercase font-medium text-[#232723]">
-                              {ord.paymentGateway || ord.paymentMethod}
-                            </p>
-                            {ord.transactionId && (
-                              <p className="font-mono text-[10px] text-[#5E665E] truncate max-w-[140px]">
-                                {ord.transactionId}
-                              </p>
+                      {orders.map((ord) => {
+                        const isExpanded = expandedOrderId === ord.id;
+                        const addr = ord.shippingAddress;
+                        return (
+                          <React.Fragment key={ord.id}>
+                            <tr className={isExpanded ? 'bg-[#FAF8F4]' : ''}>
+                              <td className="py-3 px-4 font-mono font-semibold text-[#232723] whitespace-nowrap">
+                                #{ord.orderNumber}
+                              </td>
+                              <td className="py-3 px-4">
+                                <p className="font-semibold text-[#232723]">{ord.customerName}</p>
+                                <p className="text-[#5E665E]">
+                                  {addr.city}{addr.state ? `, ${addr.state}` : ''} {addr.postalCode ? `— ${addr.postalCode}` : ''}
+                                </p>
+                                {(ord.customerPhone || addr.phone) && (
+                                  <p className="text-[11px] text-[#5E665E] tabular-nums">
+                                    {ord.customerPhone || addr.phone}
+                                  </p>
+                                )}
+                              </td>
+                              <td className="py-3 px-4">
+                                <p className="uppercase font-medium text-[#232723]">
+                                  {ord.paymentGateway || ord.paymentMethod}{' '}
+                                  <span className="text-[10px] font-semibold text-[#1E3F2E]">
+                                    · {ord.paymentStatus === 'paid' ? 'PAID' : ord.paymentStatus === 'pending_cod' ? 'COD' : ord.paymentStatus.toUpperCase()}
+                                  </span>
+                                </p>
+                                {ord.transactionId && (
+                                  <p className="font-mono text-[10px] text-[#5E665E] truncate max-w-[140px]">
+                                    {ord.transactionId}
+                                  </p>
+                                )}
+                              </td>
+                              <td className="py-3 px-4 font-semibold tabular-nums whitespace-nowrap">
+                                ₹{ord.totalAmount.toLocaleString('en-IN')}
+                              </td>
+                              <td className="py-3 px-4">
+                                <select
+                                  value={ord.status}
+                                  onChange={(e) => {
+                                    const nextStatus = e.target.value as OrderStatus;
+                                    adminUpdateOrderStatus(ord.id, nextStatus)
+                                      .then(() => {
+                                        setOrders((prev) =>
+                                          prev.map((o) =>
+                                            o.id === ord.id ? { ...o, status: nextStatus } : o
+                                          )
+                                        );
+                                        pushToast('Order updated', `#${ord.orderNumber} → ${nextStatus}`);
+                                      })
+                                      .catch(() => pushToast('Status update failed', undefined, 'error'));
+                                  }}
+                                  className="px-2.5 py-1.5 rounded border border-[#232723]/15 bg-[#FAF8F4] capitalize"
+                                >
+                                  {['confirmed', 'packed', 'shipped', 'delivered', 'cancelled'].map((s) => (
+                                    <option key={s} value={s}>
+                                      {s}
+                                    </option>
+                                  ))}
+                                </select>
+                              </td>
+                              <td className="py-3 px-4 text-right whitespace-nowrap">
+                                <div className="inline-flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => setExpandedOrderId(isExpanded ? null : ord.id)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#232723]/15 bg-white text-[#232723] font-semibold hover:bg-[#F2EDE4]"
+                                  >
+                                    <MapPin className="w-3.5 h-3.5 text-[#1E3F2E]" />
+                                    <span>Address &amp; Items</span>
+                                    {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setLabelOrder(ord)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1E3F2E] text-[#FAF8F4] font-semibold hover:bg-[#163022]"
+                                  >
+                                    <Printer className="w-3.5 h-3.5" />
+                                    <span>Print Label</span>
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+
+                            {isExpanded && (
+                              <tr className="bg-[#FAF8F4]/70">
+                                <td colSpan={6} className="px-5 py-4 border-t border-[#232723]/8">
+                                  <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+                                    {/* Full Delivery Address */}
+                                    <div className="md:col-span-5 bg-white rounded-xl border border-[#232723]/10 p-4 space-y-2">
+                                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#1E3F2E] flex items-center gap-1.5">
+                                        <MapPin className="w-3.5 h-3.5" />
+                                        <span>Full Shipping Address</span>
+                                      </p>
+                                      <p className="text-sm font-semibold text-[#232723]">{addr.fullName || ord.customerName}</p>
+                                      <p className="text-xs text-[#232723] leading-relaxed">
+                                        {addr.line1}
+                                        {addr.line2 ? <><br />{addr.line2}</> : null}
+                                        <br />
+                                        {addr.city}, {addr.state} — <strong className="tabular-nums">{addr.postalCode}</strong>
+                                      </p>
+                                      <div className="pt-2 border-t border-[#232723]/8 space-y-1 text-xs text-[#5E665E]">
+                                        <p className="flex items-center gap-1.5 tabular-nums">
+                                          <Phone className="w-3.5 h-3.5 text-[#1E3F2E]" />
+                                          <span>{addr.phone || ord.customerPhone || '—'}</span>
+                                        </p>
+                                        <p className="flex items-center gap-1.5">
+                                          <Mail className="w-3.5 h-3.5 text-[#1E3F2E]" />
+                                          <span>{ord.customerEmail || '—'}</span>
+                                        </p>
+                                        <p className="capitalize">
+                                          Delivery: <strong className="text-[#232723]">{ord.deliveryOption}</strong>
+                                        </p>
+                                      </div>
+                                    </div>
+
+                                    {/* Ordered Products Breakdown */}
+                                    <div className="md:col-span-7 bg-white rounded-xl border border-[#232723]/10 p-4 space-y-2.5">
+                                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#1E3F2E] flex items-center gap-1.5">
+                                        <Package className="w-3.5 h-3.5" />
+                                        <span>Ordered Items ({ord.items.reduce((sum, i) => sum + i.quantity, 0)})</span>
+                                      </p>
+                                      <div className="divide-y divide-[#232723]/6">
+                                        {ord.items.map((item) => (
+                                          <div key={item.productId} className="py-2 flex items-center justify-between gap-3">
+                                            <div className="min-w-0">
+                                              <p className="font-semibold text-[#232723] truncate">{item.name}</p>
+                                              <p className="text-[11px] text-[#5E665E]">
+                                                Qty: <strong>{item.quantity}</strong>
+                                                {item.potMaterial ? ` · ${item.potMaterial}` : ''}
+                                                {' · '}₹{item.price.toLocaleString('en-IN')} each
+                                              </p>
+                                            </div>
+                                            <span className="font-semibold text-[#232723] tabular-nums shrink-0">
+                                              ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                                            </span>
+                                          </div>
+                                        ))}
+                                      </div>
+                                      <div className="pt-2 border-t border-[#232723]/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5E665E]">
+                                        <div className="space-x-3 tabular-nums">
+                                          <span>Subtotal: ₹{ord.subtotal.toLocaleString('en-IN')}</span>
+                                          {ord.discountAmount > 0 && (
+                                            <span className="text-[#1E3F2E]">
+                                              Discount: −₹{ord.discountAmount.toLocaleString('en-IN')}
+                                              {ord.couponCode ? ` (${ord.couponCode})` : ''}
+                                            </span>
+                                          )}
+                                          <span>Shipping: {ord.shippingCost === 0 ? 'Free' : `₹${ord.shippingCost}`}</span>
+                                          <span>GST{ord.gstRate ? ` (${ord.gstRate}%)` : ''}: ₹{ord.taxAmount.toLocaleString('en-IN')}</span>
+                                        </div>
+                                        <span className="text-sm font-bold text-[#1E3F2E] tabular-nums">
+                                          Total: ₹{ord.totalAmount.toLocaleString('en-IN')}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </td>
+                              </tr>
                             )}
-                          </td>
-                          <td className="py-3 px-4 font-semibold tabular-nums">
-                            ₹{ord.totalAmount.toLocaleString('en-IN')}
-                          </td>
-                          <td className="py-3 px-4">
-                            <select
-                              value={ord.status}
-                              onChange={(e) => {
-                                const nextStatus = e.target.value as OrderStatus;
-                                adminUpdateOrderStatus(ord.id, nextStatus)
-                                  .then(() => {
-                                    setOrders((prev) =>
-                                      prev.map((o) =>
-                                        o.id === ord.id ? { ...o, status: nextStatus } : o
-                                      )
-                                    );
-                                    pushToast('Order updated', `#${ord.orderNumber} → ${nextStatus}`);
-                                  })
-                                  .catch(() => pushToast('Status update failed', undefined, 'error'));
-                              }}
-                              className="px-2.5 py-1.5 rounded border border-[#232723]/15 bg-[#FAF8F4] capitalize"
-                            >
-                              {['confirmed', 'packed', 'shipped', 'delivered', 'cancelled'].map((s) => (
-                                <option key={s} value={s}>
-                                  {s}
-                                </option>
-                              ))}
-                            </select>
-                          </td>
-                        </tr>
-                      ))}
+                          </React.Fragment>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -2369,6 +2499,148 @@ export const AdminDashboardPage: React.FC = () => {
           )}
         </section>
       </div>
+
+      {/* Printable Packaging / Shipping Label Modal */}
+      {labelOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#232723]/55 backdrop-blur-[2px] print:static print:inset-auto print:bg-white print:p-0 print:backdrop-blur-none">
+          <div className="w-full max-w-xl bg-white rounded-2xl border border-[#232723]/15 shadow-2xl overflow-hidden print:max-w-none print:rounded-none print:border-2 print:border-black print:shadow-none">
+            {/* Modal toolbar (hidden on print) */}
+            <div className="px-5 py-3.5 bg-[#FAF8F4] border-b border-[#232723]/10 flex items-center justify-between print:hidden">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#232723]">
+                <Printer className="w-4 h-4 text-[#1E3F2E]" />
+                <span>Packaging Label Preview · #{labelOrder.orderNumber}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#1E3F2E] text-[#FAF8F4] text-xs font-semibold hover:bg-[#163022]"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Print Label</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLabelOrder(null)}
+                  aria-label="Close label preview"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[#5E665E] hover:bg-[#F2EDE4]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Actual Label Content */}
+            <div className="p-6 space-y-5 text-[#232723] print:p-6">
+              {/* Top Header */}
+              <div className="flex items-start justify-between gap-4 pb-4 border-b-2 border-[#232723]">
+                <div>
+                  <h2 className="font-display text-3xl font-bold text-[#1E3F2E] leading-none">
+                    {siteContent.brand.name}
+                  </h2>
+                  <p className="text-[11px] font-medium text-[#5E665E] mt-1">
+                    {siteContent.brand.legalName}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <div className="inline-block px-3 py-1 border-2 border-[#232723] text-xs font-bold uppercase tracking-wider">
+                    {labelOrder.paymentStatus === 'pending_cod'
+                      ? `COD · ₹${labelOrder.totalAmount.toLocaleString('en-IN')}`
+                      : 'PREPAID'}
+                  </div>
+                  <p className="font-mono text-xs font-semibold mt-1.5">
+                    ORDER #{labelOrder.orderNumber}
+                  </p>
+                  <p className="text-[11px] uppercase font-medium text-[#5E665E]">
+                    {labelOrder.deliveryOption} Delivery
+                  </p>
+                </div>
+              </div>
+
+              {/* Ship To */}
+              <div className="p-4 border-2 border-[#232723] rounded-lg space-y-1.5">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#5E665E]">
+                  Deliver To (Customer Address)
+                </p>
+                <p className="text-lg font-bold text-[#232723]">
+                  {labelOrder.shippingAddress.fullName || labelOrder.customerName}
+                </p>
+                <p className="text-sm leading-relaxed text-[#232723]">
+                  {labelOrder.shippingAddress.line1}
+                  {labelOrder.shippingAddress.line2 ? (
+                    <>
+                      <br />
+                      {labelOrder.shippingAddress.line2}
+                    </>
+                  ) : null}
+                  <br />
+                  {labelOrder.shippingAddress.city}, {labelOrder.shippingAddress.state}
+                </p>
+                <p className="text-base font-bold font-mono pt-1">
+                  PIN: {labelOrder.shippingAddress.postalCode}
+                </p>
+                <p className="text-sm font-semibold pt-1 tabular-nums">
+                  Phone: {labelOrder.shippingAddress.phone || labelOrder.customerPhone || '—'}
+                </p>
+              </div>
+
+              {/* Box Contents / Packing Slip */}
+              <div className="space-y-2">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#5E665E]">
+                  Box Contents ({labelOrder.items.reduce((sum, i) => sum + i.quantity, 0)} items)
+                </p>
+                <table className="w-full text-xs border border-[#232723]/30">
+                  <thead className="bg-[#F2EDE4] print:bg-neutral-100">
+                    <tr>
+                      <th className="py-2 px-3 text-left font-bold border-b border-[#232723]/30">Product</th>
+                      <th className="py-2 px-3 text-center font-bold border-b border-[#232723]/30 w-16">Qty</th>
+                      <th className="py-2 px-3 text-right font-bold border-b border-[#232723]/30 w-24">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {labelOrder.items.map((item) => (
+                      <tr key={item.productId} className="border-b border-[#232723]/15 last:border-b-0">
+                        <td className="py-2 px-3">
+                          <span className="font-semibold">{item.name}</span>
+                          {item.potMaterial ? (
+                            <span className="text-[#5E665E]"> · {item.potMaterial}</span>
+                          ) : null}
+                        </td>
+                        <td className="py-2 px-3 text-center font-bold tabular-nums">{item.quantity}</td>
+                        <td className="py-2 px-3 text-right tabular-nums">
+                          ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <div className="flex items-center justify-between text-xs pt-1 tabular-nums">
+                  <span className="text-[#5E665E]">
+                    Payment: {(labelOrder.paymentGateway || labelOrder.paymentMethod).toUpperCase()}
+                    {labelOrder.transactionId ? ` (${labelOrder.transactionId})` : ''}
+                  </span>
+                  <span className="font-bold text-sm">
+                    Total: ₹{labelOrder.totalAmount.toLocaleString('en-IN')}
+                  </span>
+                </div>
+              </div>
+
+              {/* From / Return Address + Fragile Banner */}
+              <div className="pt-4 border-t border-dashed border-[#232723]/40 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="text-[11px] leading-relaxed text-[#5E665E]">
+                  <p className="font-bold uppercase tracking-wider text-[#232723]">From (If Undelivered Return To)</p>
+                  <p className="font-semibold text-[#232723]">{siteContent.brand.name}</p>
+                  <p>{siteContent.contact.location}</p>
+                  <p>{siteContent.contact.phone} · {siteContent.contact.email}</p>
+                </div>
+                <div className="px-3 py-2 border-2 border-[#C07452] text-[#C07452] rounded text-[10px] font-bold uppercase tracking-wider text-center shrink-0">
+                  Live Plants Inside<br />Handle With Care · This Side Up
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

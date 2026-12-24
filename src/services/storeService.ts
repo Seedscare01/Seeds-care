@@ -157,6 +157,16 @@ export async function adminSaveSiteContent(content: SiteContent): Promise<void> 
       legalName: clampStr(merged.brand.legalName, 140),
       guaranteeText: clampStr(merged.brand.guaranteeText, 120),
     },
+    headerNav: (merged.headerNav || []).slice(0, 8).map((item, idx) => ({
+      id: sanitizeId(item.id || `nav-${idx + 1}`),
+      label: clampStr(item.label, 40, 'Link') || 'Link',
+      category: clampStr(item.category, 64),
+      subItems: (item.subItems || []).slice(0, 10).map((sub, sIdx) => ({
+        id: sanitizeId(sub.id || `sub-${idx + 1}-${sIdx + 1}`),
+        label: clampStr(sub.label, 40, 'Option') || 'Option',
+        category: clampStr(sub.category, 64),
+      })),
+    })),
     announcement: {
       enabled: Boolean(merged.announcement.enabled),
       text: clampStr(merged.announcement.text, 240),

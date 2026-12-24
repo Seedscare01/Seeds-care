@@ -550,6 +550,276 @@ export const AdminSiteCmsPanel: React.FC = () => {
               />
             </div>
           </div>
+
+          {/* Header Navigation Headings Editor */}
+          <div className="lg:col-span-2 bg-white rounded-xl border border-[#232723]/10 p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="font-display text-2xl font-semibold text-[#232723]">
+                  Header Navigation Headings
+                </h2>
+                <p className="text-xs text-[#5E665E] mt-0.5">
+                  Rename, reorder, add, or remove the top menu links shown on Desktop &amp; Mobile (max 8).
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={(draft.headerNav || []).length >= 8}
+                onClick={() =>
+                  patchDraft((p) => ({
+                    ...p,
+                    headerNav: [
+                      ...(p.headerNav || []),
+                      { id: `nav-${Date.now()}`, label: 'New Heading', category: '' },
+                    ].slice(0, 8),
+                  }))
+                }
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#1E3F2E] text-xs font-semibold text-[#1E3F2E] hover:bg-[#F2EDE4] disabled:opacity-50 whitespace-nowrap shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Heading</span>
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              {(draft.headerNav || []).map((item, idx) => (
+                <div
+                  key={item.id}
+                  className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center p-3 rounded-xl bg-[#FAF8F4] border border-[#232723]/10"
+                >
+                  <div className="md:col-span-5">
+                    <label className="block text-[11px] font-medium text-[#5E665E] mb-1">
+                      Heading Text (shown in top menu)
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={40}
+                      value={item.label}
+                      onChange={(e) =>
+                        patchDraft((p) => ({
+                          ...p,
+                          headerNav: (p.headerNav || []).map((n, i) =>
+                            i === idx ? { ...n, label: e.target.value } : n
+                          ),
+                        }))
+                      }
+                      placeholder="e.g. Plants"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="md:col-span-5">
+                    <label className="block text-[11px] font-medium text-[#5E665E] mb-1">
+                      Shows Products From
+                    </label>
+                    <select
+                      value={item.category}
+                      onChange={(e) =>
+                        patchDraft((p) => ({
+                          ...p,
+                          headerNav: (p.headerNav || []).map((n, i) =>
+                            i === idx ? { ...n, category: e.target.value } : n
+                          ),
+                        }))
+                      }
+                      className={inputClass}
+                    >
+                      <option value="">All Products (Shop All)</option>
+                      <option value="Plants">Plants (Indoor, Outdoor, Succulents, Hanging)</option>
+                      <option value="Planters">Planters (Ceramic, Fiber, Terracotta, Cement)</option>
+                      <option value="Artificial Plants">Artificial Plants Only</option>
+                      <option value="Indoor Plants">Indoor Plants</option>
+                      <option value="Outdoor Plants">Outdoor Plants</option>
+                      <option value="Succulents">Succulents</option>
+                      <option value="Hanging Planters">Hanging Planters</option>
+                      <option value="Ceramic Pots">Ceramic Pots</option>
+                      <option value="Fiber Pots">Fiber Pots</option>
+                      <option value="Terracotta Pots">Terracotta Pots</option>
+                      <option value="Cement Pots">Cement Pots</option>
+                      <option value="Plant Accessories">Plant Accessories</option>
+                      <option value="Gift Sets">Gift Sets</option>
+                    </select>
+                  </div>
+                  <div className="md:col-span-2 flex items-center justify-end gap-1 md:pt-5">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      aria-label="Move heading up"
+                      onClick={() =>
+                        patchDraft((p) => {
+                          const arr = [...(p.headerNav || [])];
+                          if (idx <= 0) return p;
+                          [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+                          return { ...p, headerNav: arr };
+                        })
+                      }
+                      className="w-8 h-8 rounded-lg border border-[#232723]/12 bg-white flex items-center justify-center text-[#5E665E] hover:text-[#232723] disabled:opacity-35"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === (draft.headerNav || []).length - 1}
+                      aria-label="Move heading down"
+                      onClick={() =>
+                        patchDraft((p) => {
+                          const arr = [...(p.headerNav || [])];
+                          if (idx >= arr.length - 1) return p;
+                          [arr[idx], arr[idx + 1]] = [arr[idx + 1], arr[idx]];
+                          return { ...p, headerNav: arr };
+                        })
+                      }
+                      className="w-8 h-8 rounded-lg border border-[#232723]/12 bg-white flex items-center justify-center text-[#5E665E] hover:text-[#232723] disabled:opacity-35"
+                    >
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={(draft.headerNav || []).length <= 1}
+                      aria-label="Delete heading"
+                      onClick={() =>
+                        patchDraft((p) => ({
+                          ...p,
+                          headerNav: (p.headerNav || []).filter((_, i) => i !== idx),
+                        }))
+                      }
+                      className="w-8 h-8 rounded-lg border border-[#C07452]/25 bg-white flex items-center justify-center text-[#C07452] hover:bg-[#C07452]/10 disabled:opacity-35"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  {/* Dropdown Sub-Items Editor */}
+                  <div className="md:col-span-12 pt-2.5 border-t border-[#232723]/8 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-[#1E3F2E]">
+                        Dropdown Options on Hover ({(item.subItems || []).length})
+                      </span>
+                      <button
+                        type="button"
+                        disabled={(item.subItems || []).length >= 10}
+                        onClick={() =>
+                          patchDraft((p) => ({
+                            ...p,
+                            headerNav: (p.headerNav || []).map((n, i) =>
+                              i === idx
+                                ? {
+                                    ...n,
+                                    subItems: [
+                                      ...(n.subItems || []),
+                                      {
+                                        id: `sub-${Date.now()}`,
+                                        label: 'New Option',
+                                        category: 'Indoor Plants',
+                                      },
+                                    ].slice(0, 10),
+                                  }
+                                : n
+                            ),
+                          }))
+                        }
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1E3F2E] hover:underline disabled:opacity-40"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Add Dropdown Option</span>
+                      </button>
+                    </div>
+
+                    {(item.subItems || []).length > 0 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {(item.subItems || []).map((sub, sIdx) => (
+                          <div
+                            key={sub.id}
+                            className="flex items-center gap-2 bg-white p-2 rounded-lg border border-[#232723]/10"
+                          >
+                            <input
+                              type="text"
+                              maxLength={40}
+                              value={sub.label}
+                              onChange={(e) =>
+                                patchDraft((p) => ({
+                                  ...p,
+                                  headerNav: (p.headerNav || []).map((n, i) =>
+                                    i === idx
+                                      ? {
+                                          ...n,
+                                          subItems: (n.subItems || []).map((s, si) =>
+                                            si === sIdx ? { ...s, label: e.target.value } : s
+                                          ),
+                                        }
+                                      : n
+                                  ),
+                                }))
+                              }
+                              placeholder="Option label"
+                              className="w-full min-w-0 px-2.5 py-1.5 rounded bg-[#FAF8F4] border border-[#232723]/12 text-xs"
+                            />
+                            <select
+                              aria-label="Dropdown category target"
+                              value={sub.category}
+                              onChange={(e) =>
+                                patchDraft((p) => ({
+                                  ...p,
+                                  headerNav: (p.headerNav || []).map((n, i) =>
+                                    i === idx
+                                      ? {
+                                          ...n,
+                                          subItems: (n.subItems || []).map((s, si) =>
+                                            si === sIdx ? { ...s, category: e.target.value } : s
+                                          ),
+                                        }
+                                      : n
+                                  ),
+                                }))
+                              }
+                              className="px-2 py-1.5 rounded bg-[#FAF8F4] border border-[#232723]/12 text-xs shrink-0"
+                            >
+                              <option value="Indoor Plants">Indoor Plants</option>
+                              <option value="Outdoor Plants">Outdoor Plants</option>
+                              <option value="Succulents">Succulents</option>
+                              <option value="Hanging Planters">Hanging Planters</option>
+                              <option value="Ceramic Pots">Ceramic Pots</option>
+                              <option value="Fiber Pots">Fiber Pots</option>
+                              <option value="Terracotta Pots">Terracotta Pots</option>
+                              <option value="Cement Pots">Cement Pots</option>
+                              <option value="Artificial Plants">Artificial Plants</option>
+                              <option value="Plant Accessories">Plant Accessories</option>
+                              <option value="Gift Sets">Gift Sets</option>
+                              <option value="Plants">All Plants</option>
+                              <option value="Planters">All Planters</option>
+                              <option value="">Shop All</option>
+                            </select>
+                            <button
+                              type="button"
+                              aria-label="Delete dropdown option"
+                              onClick={() =>
+                                patchDraft((p) => ({
+                                  ...p,
+                                  headerNav: (p.headerNav || []).map((n, i) =>
+                                    i === idx
+                                      ? {
+                                          ...n,
+                                          subItems: (n.subItems || []).filter((_, si) => si !== sIdx),
+                                        }
+                                      : n
+                                  ),
+                                }))
+                              }
+                              className="p-1.5 rounded text-[#C07452] hover:bg-[#C07452]/10 shrink-0"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="text-[11px] text-[#5E665E]">
+              Tip: Click <strong>Save All Changes</strong> at the top to publish updated header menu headings immediately.
+            </p>
+          </div>
         </div>
       )}
 

@@ -151,7 +151,7 @@ export const HomePage: React.FC = () => {
             onClick={() => navigate({ page: 'shop' })}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E3F2E] hover:underline whitespace-nowrap shrink-0"
           >
-            <span>Browse all {products.length} pieces</span>
+            <span>View More</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

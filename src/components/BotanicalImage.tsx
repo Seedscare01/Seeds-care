@@ -13,7 +13,7 @@ interface BotanicalImageProps {
 function resolveAssetUrl(src?: string): string | undefined {
   const safe = sanitizeImageUrl(src);
   if (!safe) return undefined;
-  if (safe.startsWith('/src/assets/')) {
+  if (safe.startsWith('/src/assets/') || safe.startsWith('/assets/')) {
     const base = import.meta.env.BASE_URL || './';
     const cleanBase = base.endsWith('/') ? base : `${base}/`;
     return `${cleanBase}${safe.replace(/^\/+/, '')}`;
